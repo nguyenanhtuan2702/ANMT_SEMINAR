@@ -74,6 +74,12 @@ Nếu cổng 8501 đang được sử dụng:
    Bảng Events có Rule Alert, Severity, ML Prediction và Anomaly Score; bộ lọc
    chỉ tác động cách hiển thị.
 
+## Tài liệu Dashboard
+
+- [Báo cáo triển khai và tích hợp Dashboard](docs/DASHBOARD_IMPLEMENTATION_REPORT.md)
+- [Hướng dẫn cài đặt và chạy Dashboard](docs/DASHBOARD_RUN_GUIDE.md)
+- [Hướng dẫn quy trình sử dụng Dashboard](docs/DASHBOARD_USER_GUIDE.md)
+
 Rule Engine áp dụng các rule đã mô tả trong `data/processed/DATA.md`. Correlation
 dùng fixed window 15 phút và tách nhóm khi khoảng cách giữa hai event lớn hơn
 5 phút. Severity chỉ theo policy Rule và tín hiệu prefix thời gian; ML không

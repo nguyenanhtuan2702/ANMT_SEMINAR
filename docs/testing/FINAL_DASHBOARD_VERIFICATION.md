@@ -62,6 +62,9 @@ Rule alerts, event groups, and severity remained unchanged across all automated 
 - Streamlit browser upload and overview: PASS.
 - Streamlit model screenshots: PASS.
 - Streamlit Events, ML evaluation, and Rule vs ML screenshots: PASS.
+- Automated unittest: 196 passed.
+- Failed: 0.
+- Errors: 0.
 
 ## 9. Conclusion
 
