@@ -68,4 +68,4 @@ Tuấn đã xác nhận trực tiếp trong cuộc hội thoại Codex ngày 27/
 
 ## Artifact dùng chung sau rà soát Task 4–6
 
-`data/alerts.csv` là bản merged v1.0 chính; `data/alerts_atomic.csv` giữ atomic 11 field. Đọc bằng `read_alerts()` hoặc `read_atomic_alerts()` từ `detection.shared_output_io`, chuyển kèm sidecar `.schema.json` để khôi phục list/dict, null và kiểm tra checksum. Cả hai bảng hiện có 1.301 dòng, khớp snapshot Task 5 đã đóng băng. Lần nghiệm thu không thay đổi JSON schema/freeze. Xem [SHARED_OUTPUTS.md](SHARED_OUTPUTS.md).
+`data/processed/alerts.csv` là bảng merged v1.0 trong bundle tĩnh; `data/processed/alerts_atomic.csv` giữ atomic 11 field. Đọc bằng `read_alerts()` hoặc `read_atomic_alerts()` từ `detection.shared_output_io`, chuyển kèm sidecar `.schema.json` để khôi phục list/dict, null và kiểm tra checksum. Snapshot Task 5 có 1.301 dòng ở mỗi bảng. Schema v1.0 vẫn là hợp đồng alert hiện hành; Dashboard tạo alert từ file upload, không đọc snapshot này. Xem [SHARED_OUTPUTS.md](SHARED_OUTPUTS.md).

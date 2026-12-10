@@ -1,6 +1,13 @@
-# Hợp đồng module — Task 1 đến Task 11
+# Hợp đồng module — API hiện hành
 
-Ngày 27/11/2026, Tuấn nghiệm thu hợp đồng Giai đoạn 1 qua tài liệu, mã và unit test liên quan; ngày 28/11/2026, Dashboard được nối thêm ML theo Task 11. Rule pipeline và Severity được giữ nguyên. Lịch sử Task 1–8 vẫn được giữ trong tài liệu; các mục dưới đây mô tả hợp đồng đang dùng.
+Ngày 27/11/2026, hợp đồng Giai đoạn 1 được nghiệm thu qua tài liệu, mã và
+unit test liên quan; ngày 28/11/2026 Dashboard được nối thêm ML theo Task 11.
+Rule pipeline và Severity được giữ nguyên. Lịch sử task được giữ để tra cứu;
+các mục dưới đây mô tả hợp đồng đang dùng.
+
+Các bảng xuất trong `data/processed/` là snapshot tĩnh của bundle bàn giao.
+Upload Dashboard chạy Loader/Normalizer và cấu hình Rule/Severity hiện hành,
+rồi tính kết quả trong bộ nhớ.
 
 Task 5 bổ sung gộp alert, đánh giá tham chiếu và **đóng băng kỹ thuật alert schema v1.0**. Tuấn đã xác nhận phạm vi Giai đoạn 1 ngày 27/11/2026; chi tiết field ở `docs/ALERT_SCHEMA_V1.md`, JSON Schema/hash ở `docs/schemas/`. Đây là nghiệm thu kỹ thuật của Tuấn, không phải phê duyệt thay mặt cả nhóm.
 
@@ -95,7 +102,7 @@ Normalizer xử lý một file tại một thời điểm (record_index duy nh�
 
 `normalization_report` có số dòng vào/ra, rows_dropped=0, số Timestamp lỗi, danh sách source_row_id/record_index/giá trị/lý do lỗi, thứ tự sort, quy ước timezone và thứ trong tuần. Chuẩn hóa chuỗi là quy tắc so khớp, không xác minh hai account khác hoa/thường là cùng danh tính; giữ `_raw` để điều tra.
 
-Bổ sung Task 3 ngày 22/11/2026: bản chuẩn hóa dùng chung đã xuất tại `data/normalized_logs.csv` (72.250 × 43) và mẫu `data/normalized_logs_sample.csv` (1.000 × 43), mỗi file đi cùng `.schema.json`. Đọc bằng read_normalized_logs, không đưa qua raw loader hoặc tạo lại source_row_id bằng hash file xuất. Tài liệu đủ 43 cột và phân loại giữ nguyên/thay đổi/thêm mới nằm ở `docs/EVENT_SCHEMA.md`. Mẫu dành dựng dashboard, không phải lịch sử đủ để đánh giá rule/correlation. normalize và normalize_logs là cùng hàm, inference không yêu cầu Anomaly.
+Bổ sung Task 3 ngày 22/11/2026: bản chuẩn hóa dùng chung đã xuất tại `data/processed/normalized_logs.csv` (72.250 × 43) và mẫu `data/processed/normalized_logs_sample.csv` (1.000 × 43), mỗi file đi cùng `.schema.json`. Đọc bằng read_normalized_logs, không đưa qua raw loader hoặc tạo lại source_row_id bằng hash file xuất. Tài liệu đủ 43 cột và phân loại giữ nguyên/thay đổi/thêm mới nằm ở `docs/EVENT_SCHEMA.md`. Mẫu dành dựng dashboard, không phải lịch sử đủ để đánh giá rule/correlation. normalize và normalize_logs là cùng hàm, inference không yêu cầu Anomaly.
 
 ## Cấu trúc Alert
 
@@ -164,9 +171,9 @@ Adapter correlate_events giữ các field Correlation đề xuất cũ, lấy an
 
 ## Luồng và trạng thái tích hợp
 
-Task 8: `detection.pipeline.run_detection_pipeline(df_normalized, *, severity_config=None) -> PipelineResult` trả detected_logs, atomic_alerts, alerts, alert_table, groups, report và status. `dashboard.service.run_upload_pipeline(source)` thêm loader/normalizer cho upload. Khi lỗi, PipelineError có report/status/stage; zero alert thành công không phải error. `data/detected_logs.csv` thêm rule_ids/alert_count/group_id/severity hiện tại theo source_row_id, đọc bằng preprocessing.detected_io.read_detected_logs. Chi tiết tại [PIPELINE_API.md](PIPELINE_API.md). Merged/prioritized trong bộ nhớ do pipeline trả là dữ liệu dashboard; bảng data/alerts.csv đóng băng Task 5 giữ nguyên.
+Task 8: `detection.pipeline.run_detection_pipeline(df_normalized, *, severity_config=None) -> PipelineResult` trả detected_logs, atomic_alerts, alerts, alert_table, groups, report và status. `dashboard.service.run_upload_pipeline(source)` thêm loader/normalizer cho upload. Khi lỗi, PipelineError có report/status/stage; zero alert thành công không phải error. `data/processed/detected_logs.csv` thêm rule_ids/alert_count/group_id/severity hiện tại theo source_row_id, đọc bằng preprocessing.detected_io.read_detected_logs. Chi tiết tại [PIPELINE_API.md](PIPELINE_API.md). Merged/prioritized trong bộ nhớ do pipeline trả là dữ liệu dashboard; bảng data/processed/alerts.csv đóng băng Task 5 giữ nguyên.
 
-Task 7: `assign_severity` nhận atomic và events chuẩn hóa để tính prefix nhóm nhân quả, trả atomic sao chép có severity/severity_reason; sau đó merge_alerts tạo bảng merged hợp lệ. `ml_results=None` là chỗ mở rộng, luôn bị bỏ qua trong phiên bản này. Cấu hình ngữ cảnh nằm ở `detection/severity_policy.json`, mức gốc lấy từ rules.json; xem [SEVERITY_POLICY.md](SEVERITY_POLICY.md). Kết quả audit/chấm riêng ở reports/severity_assignment, không ghi đè bảng đóng băng data/alerts.csv.
+Task 7: `assign_severity` nhận atomic và events chuẩn hóa để tính prefix nhóm nhân quả, trả atomic sao chép có severity/severity_reason; sau đó merge_alerts tạo bảng merged hợp lệ. `ml_results=None` là chỗ mở rộng, luôn bị bỏ qua trong phiên bản này. Cấu hình ngữ cảnh nằm ở `detection/severity_policy.json`, mức gốc lấy từ rules.json; xem [SEVERITY_POLICY.md](SEVERITY_POLICY.md). Kết quả audit/chấm riêng ở reports/severity_assignment, không ghi đè bảng đóng băng data/processed/alerts.csv.
 
 `CSV -> loader -> normalizer -> rules -> correlation -> severity -> dashboard`.
 
@@ -185,4 +192,4 @@ Dashboard phân biệt `not_run`, `success`, `error`. Chỉ `success` và danh s
 
 ## Artifact dùng chung bổ sung Task 4–6
 
-Bảng chính `data/alerts.csv` là merged alert v1.0 (12 cột); atomic 11 cột nằm riêng tại `data/alerts_atomic.csv`. Bảng nhóm chính là `data/event_groups.csv`. Mỗi CSV kèm `.schema.json`, đọc bằng `detection.shared_output_io.read_alerts/read_atomic_alerts/read_event_groups`; không truyền nguyên chuỗi JSON từ pd.read_csv vào correlate/get_timeline. API ghi tương ứng là save_alerts/save_atomic_alerts/save_event_groups; tất cả có đường dẫn mặc định như trên. Tạo lại: `python -m detection.export_shared_outputs`. Xem [SHARED_OUTPUTS.md](SHARED_OUTPUTS.md) về kiểu trả về, kiểm chứng và snapshot nhân quả. Đây là bổ sung artifact/IO, không thay đổi alert schema đóng băng hoặc cấu hình rule. Tuấn xác nhận phạm vi Giai đoạn 1 ngày 27/11/2026; Task 11 được cập nhật trong các mục pipeline và dashboard phía trên.
+Bảng chính `data/processed/alerts.csv` là merged alert v1.0 (12 cột); atomic 11 cột nằm riêng tại `data/processed/alerts_atomic.csv`. Bảng nhóm chính là `data/processed/event_groups.csv`. Mỗi CSV kèm `.schema.json`, đọc bằng `detection.shared_output_io.read_alerts/read_atomic_alerts/read_event_groups`; không truyền nguyên chuỗi JSON từ pd.read_csv vào correlate/get_timeline. API ghi tương ứng là save_alerts/save_atomic_alerts/save_event_groups; tất cả có đường dẫn mặc định như trên. Tạo lại: `python -m detection.export_shared_outputs`. Xem [SHARED_OUTPUTS.md](SHARED_OUTPUTS.md) về kiểu trả về, kiểm chứng và snapshot nhân quả. Đây là bổ sung artifact/IO, không thay đổi alert schema đóng băng hoặc cấu hình rule. Tuấn xác nhận phạm vi Giai đoạn 1 ngày 27/11/2026; Task 11 được cập nhật trong các mục pipeline và dashboard phía trên.

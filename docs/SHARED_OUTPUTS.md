@@ -1,16 +1,20 @@
 # Bàn giao dữ liệu Task 4–6
 
-`data/alerts.csv` là bảng **sau gộp Task 5**, schema v1.0, một dòng trên `source_row_id`. Bảng nguyên tử Task 4 nằm riêng ở `data/alerts_atomic.csv`; không đổi schema một file theo bước chạy.
+`data/processed/alerts.csv` là bảng **sau gộp Task 5**, schema v1.0, một dòng trên `source_row_id`. Bảng nguyên tử Task 4 nằm riêng ở `data/processed/alerts_atomic.csv`; không đổi schema một file theo bước chạy.
 
-| File CSV | Số dòng trên dataset hiện tại | Cấu trúc |
+Các file trong `data/processed/` là bundle tĩnh 1.301 alert theo cấu hình sau
+điều chỉnh Rule Task 5. Dashboard không đọc các bảng alert này khi xử lý
+upload; nó chạy cấu hình hiện hành trong bộ nhớ.
+
+| File CSV | Số dòng trong snapshot | Cấu trúc |
 |---|---:|---|
-| `data/alerts_atomic.csv` | 1.301 | 11 cột atomic, gồm `rule_id`, `evidence` |
-| `data/alerts.csv` | 1.301 | 12 cột merged v1.0, gồm `rule_ids`, `rule_matches` |
-| `data/event_groups.csv` | 7.501 | 12 cột của `correlate()`, gồm danh sách event theo thời gian |
+| `data/processed/alerts_atomic.csv` | 1.301 | 11 cột atomic, gồm `rule_id`, `evidence` |
+| `data/processed/alerts.csv` | 1.301 | 12 cột merged v1.0, gồm `rule_ids`, `rule_matches` |
+| `data/processed/event_groups.csv` | 7.501 | 12 cột của `correlate()`, gồm danh sách event theo thời gian |
 
 Hai bảng alert hiện có cùng số dòng vì dataset này không có event khớp nhiều rule đang bật. Logic merge vẫn giữ đầy đủ từng match khi có chồng lấp; các test dùng dữ liệu tổng hợp kiểm tra trường hợp đó.
 
-Mỗi CSV phải đi cùng file cùng tên đuôi `.schema.json`. Sidecar ghi loại bảng, phiên bản, kiểu cột, null marker, checksum SHA-256, cấu hình và nguồn dữ liệu. `data/analysis_outputs.manifest.json` ghi hash của cả sáu file. Các artifact dữ liệu được ignore Git và có thể tạo lại; chuyển cả CSV và sidecar khi bàn giao cục bộ.
+Mỗi CSV phải đi cùng file cùng tên đuôi `.schema.json`. Sidecar ghi loại bảng, phiên bản, kiểu cột, null marker, checksum SHA-256, cấu hình và nguồn dữ liệu. `data/processed/analysis_outputs.manifest.json` ghi hash của cả sáu file. Các artifact dữ liệu được ignore Git và có thể tạo lại; chuyển cả CSV và sidecar khi bàn giao cục bộ.
 
 ## Tạo lại
 
@@ -32,7 +36,7 @@ from detection.shared_output_io import (
 from detection.alert_aggregation import merged_alerts_to_dataframe
 from detection.correlation import get_timeline
 
-events = read_normalized_logs("data/normalized_logs.csv")
+events = read_normalized_logs("data/processed/normalized_logs.csv")
 alerts = read_alerts()  # list[MergedAlert], rule_ids/rule_matches đã là list
 alert_table = merged_alerts_to_dataframe(alerts)
 groups = read_event_groups()  # DataFrame, datetime + Int64 + list/dict

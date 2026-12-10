@@ -2,6 +2,14 @@
 
 Ngày kiểm tra: 24/11/2026, sau khi đổi tên thư mục báo cáo theo công việc.
 
+**Lưu ý về thời điểm:** đây là biên bản lịch sử Task 9, trước lần tích hợp
+Dashboard + ML cuối cùng. Các kết luận bên dưới về việc chờ nghiệm thu hoặc
+chưa tích hợp ML/Dashboard chỉ mô tả trạng thái ngày 24/11/2026. Trạng thái
+hiện hành được ghi trong `docs/DASHBOARD_IMPLEMENTATION_REPORT.md` và
+`docs/testing/FINAL_DASHBOARD_VERIFICATION.md`. Số liệu 1.301 alert là snapshot
+trên dataset/cấu hình sau điều chỉnh Task 5; số lượng có thể thay đổi khi input
+hoặc cấu hình thay đổi.
+
 ## Đối chiếu Task 1–9
 
 | Task | Kết quả đối chiếu |

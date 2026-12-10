@@ -46,6 +46,24 @@ sàng lọc của ML, các luật có lý do rõ ràng và timeline sự kiện 
 
 ## 3. Phạm vi đồ án
 
+Đề bài không ấn định một định dạng log hay yêu cầu phải tích hợp mọi nguồn vào
+chương trình. Nhóm chọn phạm vi triển khai là bộ dữ liệu SPEDIA dạng CSV, đồng
+thời đặt kết quả trong bối cảnh các họ log thường gặp:
+
+| Họ log | Trường thường dùng khi phân tích | Mức hỗ trợ trong dự án |
+|---|---|---|
+| Hệ điều hành | Thời gian, máy, tài khoản, đăng nhập, tiến trình/dịch vụ, kết quả | SPEDIA có sự kiện host và hoạt động command/file; chưa có parser riêng cho Windows Event Log hoặc các định dạng system log |
+| Máy chủ | Request/URL, client, mã phản hồi, thời lượng, lỗi dịch vụ | Có hoạt động HTTP trong SPEDIA; chưa nạp riêng access/error log của web server |
+| Firewall | IP/port nguồn-đích, giao thức, allow/deny, rule/interface | Không có feed firewall riêng trong bundle hiện tại |
+| Ứng dụng | Tài khoản, thao tác/API, đối tượng, kết quả, lỗi hoặc request ID | Một số hoạt động HTTP/email có trong SPEDIA; chưa có parser theo schema của từng ứng dụng |
+
+Bảng này mô tả bối cảnh và trường cần quan tâm, không khẳng định chương trình
+đã đọc trực tiếp mọi định dạng trên. SPEDIA cung cấp một CSV thống nhất với
+nhiều nhóm hoạt động (HTTP, email, file, command, session, device); đây là
+phạm vi thực nghiệm và demo của nhóm. Các nguồn khác có thể được chuẩn hóa vào
+schema chung trong công việc mở rộng, nhưng không thuộc phạm vi triển khai hiện
+tại.
+
 ### Trong phạm vi
 
 - Nhận file CSV có schema phù hợp với dataset SPEDIA.
@@ -60,6 +78,8 @@ sàng lọc của ML, các luật có lý do rõ ràng và timeline sự kiện 
 
 ### Ngoài phạm vi
 
+- Nạp và phân tích trực tiếp mọi định dạng Windows/Linux, web server, firewall
+  hoặc ứng dụng cụ thể; dự án nhận CSV tương thích schema SPEDIA.
 - Thay thế SIEM hoặc hệ thống phản ứng sự cố production.
 - Tự động cách ly máy, khóa tài khoản hoặc thực hiện hành động khắc phục.
 - Khẳng định một sự kiện là tấn công chỉ dựa vào anomaly score.
@@ -169,14 +189,15 @@ Mỗi mức có reason để người dùng hiểu căn cứ:
 
 | Mức | Nguyên tắc gán mức ưu tiên |
 |---|---|
-| LOW | Một alert ML đơn lẻ hoặc rule có mức gốc LOW |
-| MEDIUM | Một rule có bằng chứng; các rule command/file/auth hiện có mức gốc MEDIUM |
-| HIGH | ML cùng khớp một event với rule, nhiều loại rule trên cùng event, hoặc prefix group có ít nhất 3 event rule-alert / ít nhất 2 loại rule |
-| CRITICAL | Prefix group có ít nhất 10 event rule-alert, ít nhất 3 loại rule và có ML alert corroboration |
+| LOW | Mức gốc của rule là LOW |
+| MEDIUM | Mức gốc của rule là MEDIUM |
+| HIGH | Mức gốc cộng tối đa hai bậc theo ngữ cảnh; ví dụ từ 3 event có alert trong prefix nhóm hoặc ít nhất 3 loại Activity |
+| CRITICAL | Kết quả tăng mức chạm trần CRITICAL; từ 10 event có alert trong prefix nhóm có thể đóng góp hai bậc |
 
-Mỗi alert lưu base severity và `severity_reason` gồm các tín hiệu/điều kiện
-được dùng. ML score cao một mình không nâng mức; severity là mức ưu tiên rà
-soát chứ không phải mức tác động đã xác minh.
+Ngoài ngữ cảnh nhóm, giờ nguồn ngoài `[08:00,18:00)` có thể đóng góp một bậc;
+tổng mức tăng bị giới hạn ở hai bậc. Đây là policy ưu tiên của prototype,
+chưa hiệu chỉnh theo lịch vận hành. ML không tham gia phép tính Severity;
+`severity_reason` ghi mức gốc và các yếu tố ngữ cảnh đã dùng.
 
 ## 7. Dashboard và luồng sử dụng
 
@@ -194,13 +215,18 @@ Dashboard Streamlit thực thi luồng qua orchestrator và tổ chức các mà
 
 Luồng xử lý:
 
-`Upload CSV → validate schema → normalize → ML + Rule Engine → correlate
-→ severity → filter/inspect trên dashboard`
+`Upload CSV → validate schema → normalize → Rule Engine → correlate → severity`
+
+ML chạy độc lập trên toàn bộ event đã chuẩn hóa. Hai nhánh được ghép theo
+`source_row_id` để hiển thị và đối chiếu; ML không làm thay đổi Rule alert,
+correlation hoặc Severity.
 
 Dashboard chỉ điều phối module và trình bày kết quả; không tự triển khai lại
 logic ML, rule, correlation hoặc severity. Trạng thái detector chưa chạy được
-phân biệt với trường hợp đã chạy nhưng không sinh alert. Event thiếu Timestamp
-được giữ lại để kiểm tra nhưng bỏ qua cho ML/correlation.
+phân biệt với trường hợp đã chạy nhưng không sinh alert. Event lỗi Timestamp
+được giữ lại để kiểm tra và không tham gia correlation; ML báo lỗi cho upload
+có Timestamp không hợp lệ, giữ các màn Rule và đánh dấu prediction thiếu là
+`Not Evaluated`.
 
 ## 8. Hợp đồng dữ liệu giữa các module
 
@@ -210,7 +236,7 @@ phân biệt với trường hợp đã chạy nhưng không sinh alert. Event t
 | ML Engine | DataFrame chuẩn hóa | `source_row_id`, `predicted_label`, `anomaly_score` |
 | Rule Engine | Event chuẩn hóa | Danh sách alert có rule_id, reason, severity và `source_row_id` |
 | Correlation | Event/alert có timestamp và actor | Nhóm/timeline có thứ tự và các `source_row_id` |
-| Severity | Alert ML/Rule và prefix correlation | LOW/MEDIUM/HIGH/CRITICAL cùng base level và reason |
+| Severity | Rule alert, event chuẩn hóa và prefix correlation | LOW/MEDIUM/HIGH/CRITICAL cùng mức gốc và reason; không dùng ML |
 | Dashboard | Event, prediction, alert, group và metric | Tổng quan, cảnh báo, bộ lọc, chi tiết điều tra |
 
 Anomaly không được yêu cầu ở inference. Khóa nối phải được kiểm tra tính duy
@@ -229,9 +255,10 @@ trên validation rồi áp dụng để tính metric trên test:
 
 Threshold được chọn trên validation lần lượt khoảng 0.4125, 0.54 và 0.18.
 Các con số gắn với đúng lần chạy/model/dataset này; không suy rộng sang mọi
-log khác. Các bảng alert/severity tạo sẵn trong `data/processed/` là snapshot
-offline theo policy của bundle; severity realtime trên dashboard dùng policy
-ML-rule trong mục 6.3 nên phân phối severity có thể khác.
+log khác. Các bảng alert/severity trong `data/processed/` là snapshot tĩnh;
+Dashboard chạy cấu hình Rule và policy Severity hiện hành trên mỗi upload.
+Severity chỉ dùng rule và ngữ cảnh thời gian/nhóm, không dùng kết quả ML, nên
+phân phối có thể khác giữa bundle và lần chạy.
 
 ### 9.1 Drift và diễn giải
 
@@ -277,18 +304,7 @@ cho tới khi có đánh giá chặt chẽ hơn.
 | Lộ dữ liệu nhạy cảm | Giữ dataset/log trong môi trường nhóm; không commit raw logs hoặc file FP/FN có dữ liệu gốc |
 | Model artifact không tương thích | Ghim phiên bản Python/thư viện và kiểm thử model sau khi tải/cài đặt |
 
-## 12. Phân công thành viên
-
-| Thành viên | Trách nhiệm |
-|---|---|
-| Ngọc | EDA, feature engineering, Logistic Regression, Random Forest, metric, drift, model artifact và ML inference |
-| Thọ | CSV loader, normalizer, Rule Engine, event correlation, severity và test cho các module xử lý/phát hiện |
-| Tuấn | Streamlit dashboard, upload, lọc, biểu đồ, tích hợp các module, README và kịch bản demo |
-
-Phân công theo bảng Excel và `docs/PHAN_CONG.md`. Tài liệu hướng dẫn PDF có
-chỗ ghi khác vai trò Tuấn/Thọ; phân công cuối cùng theo thống nhất của nhóm.
-
-## 13. Sản phẩm bàn giao
+## 12. Sản phẩm bàn giao
 
 - Mã nguồn Python có cấu trúc và ứng dụng Streamlit.
 - CSV loader/normalizer và hợp đồng dữ liệu module.
@@ -298,10 +314,10 @@ chỗ ghi khác vai trò Tuấn/Thọ; phân công cuối cùng theo thống nh�
 - Báo cáo metric, confusion matrix, threshold, drift và phân tích FP/FN.
 - README cài đặt/chạy, báo cáo đồ án, slide và kịch bản demo.
 
-## 14. Kết luận
+## 13. Kết luận
 
 Đồ án trình bày một prototype phát hiện bất thường theo hướng nhiều lớp:
-chuẩn hóa log, supervised/unsupervised ML, rule-based detection, event
+chuẩn hóa log, supervised ML, rule-based detection, event
 correlation, severity và dashboard. Giá trị của prototype không chỉ nằm ở
 điểm metric mà còn ở khả năng truy vết từ cảnh báo về log gốc, giải thích lý
 do, và công khai giới hạn do drift, dữ liệu mô phỏng và nguy cơ phụ thuộc

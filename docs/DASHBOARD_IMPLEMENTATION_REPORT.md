@@ -115,4 +115,4 @@ Kết quả test được lưu trong tài liệu kiểm chứng: **196 unittest 
 - [Pipeline API](PIPELINE_API.md)
 - [Alert schema v1.0](ALERT_SCHEMA_V1.md)
 - [Severity policy](SEVERITY_POLICY.md)
-- [Thống nhất kỹ thuật tích hợp ML Dashboard](../THONG_NHAT_KY_THUAT_TICH_HOP_ML_DASHBOARD.md)
+- [Hợp đồng dữ liệu và tích hợp module](INTEGRATION_CONTRACT.md)

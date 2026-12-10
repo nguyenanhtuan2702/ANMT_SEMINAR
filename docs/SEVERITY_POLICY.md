@@ -2,7 +2,8 @@
 
 Severity không phải mức tác động đã xác minh. Không dùng `Anomaly`, `Level`, điểm ML hoặc tên Activity để kết luận tấn công. Các ngưỡng bên dưới là lựa chọn minh bạch của prototype, chưa được hiệu chỉnh theo tổ chức hoặc tối ưu bằng nhãn.
 
-Thỏa thuận tích hợp ML giữ nguyên policy này: model chỉ cung cấp prediction/score riêng; không truyền score vào `assign_severity()` và không sửa schema alert. Xem [hợp đồng tích hợp ML](../THONG_NHAT_KY_THUAT_TICH_HOP_ML_DASHBOARD.md).
+ML cung cấp prediction/score riêng; không truyền score vào `assign_severity()`
+và không sửa schema alert. Xem [hợp đồng tích hợp](INTEGRATION_CONTRACT.md).
 
 ## Mapping và cách tính
 
@@ -41,7 +42,7 @@ from detection.shared_output_io import read_atomic_alerts, read_event_groups
 from detection.severity import assign_severity
 from detection.alert_aggregation import merge_alerts
 
-events = read_normalized_logs("data/normalized_logs.csv")
+events = read_normalized_logs("data/processed/normalized_logs.csv")
 atomic = read_atomic_alerts()
 groups = read_event_groups()
 prioritized_atomic = assign_severity(atomic, groups, events=events)
@@ -69,6 +70,14 @@ python -m unittest discover -s tests -p test_severity.py -v
 python tests/validate_severity_dataset.py
 ```
 
-Có 20 test severity, tổng project 141 test. Audit thực tế trên 72.250 event/1.301 alert: LOW 48, MEDIUM 635, HIGH 446, CRITICAL 172; 675 alert đổi mức so với base. Tính severity gồm tái nhóm khoảng 1,676 giây trong lần audit, không bao gồm đọc/ghi file. Các con số là phân phối ưu tiên, không phải số tấn công hoặc tác động thật.
+Có 20 test severity. Các số liệu audit dưới đây thuộc bundle tĩnh 1.301 alert
+trên 72.250 event; Dashboard tính lại Severity khi xử lý từng file upload nên
+phân phối có thể thay đổi theo dữ liệu và policy. Trong snapshot: LOW 48,
+MEDIUM 635, HIGH 446, CRITICAL 172; 675 alert đổi mức so với base. Đây là
+phân phối ưu tiên, không phải số tấn công hoặc tác động thật.
 
-`reports/severity_assignment/severity_validation.json` ghi cấu hình/hash, ba cutoff kiểm tra nhân quả, nhãn/ML độc lập, idempotence, raw bất biến và CSV round-trip. `examples.json` có ví dụ thật đủ bốn mức. Kết quả kiểm chứng xuất riêng `prioritized_atomic_alerts.csv` và `prioritized_alerts_v1.0.csv`, mỗi file kèm `.schema.json`; Dashboard không đọc trực tiếp hai artifact CSV này mà tính severity qua upload pipeline Task 8. Tuấn đã xác nhận policy grouping/severity trong nghiệm thu Giai đoạn 1 ngày 27/11/2026.
+`reports/severity_assignment/severity_validation.json` ghi cấu hình/hash, ba
+cutoff kiểm tra nhân quả, nhãn/ML độc lập, idempotence, raw bất biến và CSV
+round-trip. `examples.json` có ví dụ đủ bốn mức. Artifact prioritized nằm trong
+`data/processed/`; Dashboard không đọc trực tiếp các CSV này mà tính Severity
+qua upload pipeline.

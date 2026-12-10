@@ -4,6 +4,34 @@
 Machine Learning độc lập trên cùng tập sự kiện, nhóm sự kiện theo thời gian,
 gán severity theo policy Rule, và hiển thị cảnh báo/timeline để rà soát.
 
+Mã nguồn: [GitHub — ANMT_SEMINAR](https://github.com/nguyenanhtuan2702/ANMT_SEMINAR)
+
+## Cấu trúc thư mục
+
+```text
+ANMT_SEMINAR/
+├── dashboard/       # Ứng dụng Streamlit, điều phối xử lý và các màn hình
+├── data/
+│   ├── raw/          # Dữ liệu nguồn cục bộ; không đưa dữ liệu thô lên Git
+│   └── processed/    # CSV đã chuẩn hóa, output mẫu, schema và manifest
+├── detection/       # Rule Engine, gộp alert, correlation, severity, ML inference
+├── docs/            # Đề xuất, hướng dẫn, hợp đồng dữ liệu, schema và kiểm chứng
+├── evaluation/      # Notebook EDA, metric và công cụ đánh giá rule/dataset
+├── models/
+│   ├── artifacts/   # Ba model joblib được lưu trong Git để chạy inference
+│   └── train_model.py # Huấn luyện model và xuất metric/threshold
+├── preprocessing/   # Loader, normalizer, source_row_id và đọc/ghi dữ liệu
+├── reports/         # Kết quả EDA, metric, validation và evidence thực nghiệm
+├── tests/           # Unit/integration tests và bộ kiểm tra dataset
+├── requirements.txt # Dependencies để cài và chạy ứng dụng
+├── requirements-dev.txt # Dependencies bổ sung để chạy test
+├── pytest.ini       # Cấu hình pytest
+└── README.md        # Hướng dẫn cài đặt, sử dụng và phát triển
+```
+
+Các thư mục `.venv/`, `__pycache__/` và `.pytest_cache/` chỉ phục vụ môi trường
+cục bộ; chúng được Git bỏ qua.
+
 ## Cài đặt và chạy trên Windows
 
 ### 1. Tải mã nguồn
@@ -34,7 +62,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 3. Kiểm tra model files
+### 3. Model dùng cho inference
 
 Để bật dự đoán ML, cần có các file sau trong `models/artifacts/`:
 
@@ -42,9 +70,11 @@ py -3.12 -m venv .venv
 - `random_forest.joblib`
 - `random_forest_behavioral.joblib`
 
-Các file model bị Git ignore và có thể không có trong bản clone. Nếu thiếu,
-Dashboard vẫn chạy Rules và đánh dấu ML là `Not Evaluated`; hãy lấy artifacts từ
-bản bàn giao model của nhóm để bật dự đoán.
+Ba file model trên hiện được lưu trong Git tại `models/artifacts/`, vì vậy có
+sẵn khi clone hoặc tải ZIP từ repository. `.gitignore` không bỏ qua các file
+`.joblib` trong thư mục này. Nếu model bị thiếu hoặc không tải được, Dashboard
+vẫn chạy Rule Engine và đánh dấu ML là `Not Evaluated`; có thể khôi phục artifact
+từ repository hoặc huấn luyện lại theo hướng dẫn bên dưới.
 
 ### 4. Chạy ứng dụng
 
@@ -77,10 +107,15 @@ Nếu cổng 8501 đang được sử dụng:
 ## Tài liệu Dashboard
 
 - [Báo cáo triển khai và tích hợp Dashboard](docs/DASHBOARD_IMPLEMENTATION_REPORT.md)
+- [Hợp đồng dữ liệu và tích hợp module](docs/INTEGRATION_CONTRACT.md)
 - [Hướng dẫn cài đặt và chạy Dashboard](docs/DASHBOARD_RUN_GUIDE.md)
 - [Hướng dẫn quy trình sử dụng Dashboard](docs/DASHBOARD_USER_GUIDE.md)
+- [Kết quả kiểm chứng Dashboard](docs/testing/FINAL_DASHBOARD_VERIFICATION.md)
 
-Rule Engine áp dụng các rule đã mô tả trong `data/processed/DATA.md`. Correlation
+Danh sách rule hiện hành nằm trong `detection/rules.json`. Phạm vi và lý do
+chọn SPEDIA được tóm tắt trong [đề xuất đồ án](docs/PROPOSAL.md);
+`data/processed/DATA.md` mô tả một bundle kết quả tĩnh được xuất trước đó,
+không phải kết quả runtime mới nhất. Correlation
 dùng fixed window 15 phút và tách nhóm khi khoảng cách giữa hai event lớn hơn
 5 phút. Severity chỉ theo policy Rule và tín hiệu prefix thời gian; ML không
 thay đổi Severity, alert schema v1.0 hoặc lý do của Rule. Severity là mức ưu
@@ -117,7 +152,16 @@ nguồn feature huấn luyện vì nó chứa đầu ra detector.
 
 ## Chạy kiểm thử
 
+Cài thêm dependencies dành cho kiểm thử:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+Sau đó chạy:
+
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 

@@ -1,25 +1,27 @@
-# Schema log chuẩn hóa dùng chung — Task 3 bổ sung
+# Schema log chuẩn hóa dùng chung
 
-Ngày bổ sung: 22/11/2026. Schema logic: **spedia.events.v1**. Dataset hiện có **72.250 record, 43 cột**; mẫu dashboard **1.000 record** có cùng cột/kiểu. Inference không bắt buộc Anomaly, nên nguồn không nhãn có thể có 42 cột thay vì 43. Các cột nguồn bổ sung chưa biết vẫn được giữ.
+Schema logic: **spedia.events.v1**. Bundle SPEDIA hiện có **72.250 record, 43 cột**; mẫu dashboard có 1.000 record cùng cột/kiểu. Inference không bắt buộc Anomaly, nên nguồn không nhãn có thể có 42 cột thay vì 43. Các cột nguồn bổ sung chưa biết vẫn được giữ.
 
-Hợp đồng ML ngày 27/11/2026 cần `Decoder_name`; Normalizer bảo đảm cột này có mặt dưới dạng nullable string dù raw CSV không có. Vì vậy đây là điều kiện của event chuẩn hóa cho ML, không phải cột bắt buộc của raw Loader. Chi tiết tại [tài liệu thống nhất kỹ thuật](../THONG_NHAT_KY_THUAT_TICH_HOP_ML_DASHBOARD.md).
+Normalizer bảo đảm `Decoder_name` có mặt dạng nullable string dù raw CSV
+không có; đây là điều kiện của event chuẩn hóa cho ML, không phải cột bắt buộc
+của raw Loader. Chi tiết ở [hợp đồng tích hợp](INTEGRATION_CONTRACT.md).
 
 ## File bàn giao và cách đọc
 
 | File | Mục đích |
 |---|---|
-| `data/normalized_logs.csv` | Toàn bộ dataset đã chuẩn hóa cho Rule Engine, Correlation, dashboard và ML |
-| `data/normalized_logs.schema.json` | Kiểu cột, null marker, số dòng, checksum và attrs của bản đầy đủ |
-| `data/normalized_logs_sample.csv` | 1.000 record để Tuấn dựng bảng/bộ lọc dashboard |
-| `data/normalized_logs_sample.schema.json` | Metadata của bản mẫu |
+| `data/processed/normalized_logs.csv` | Toàn bộ dataset đã chuẩn hóa cho Rule Engine, Correlation, dashboard và ML |
+| `data/processed/normalized_logs.schema.json` | Kiểu cột, null marker, số dòng, checksum và attrs của bản đầy đủ |
+| `data/processed/normalized_logs_sample.csv` | 1.000 record để xem thử bảng/bộ lọc dashboard |
+| `data/processed/normalized_logs_sample.schema.json` | Metadata của bản mẫu |
 
 Chuyển **cả CSV và sidecar cùng tên** cho người dùng tiếp theo. Tệp CSV UTF-8/BOM có quoting/newline chuẩn; raw field có thể chứa xuống dòng nên số dòng vật lý không bằng số record. CSV không tự chứa dtype/attrs: helper dưới đây khôi phục datetime, date, nullable numeric, boolean, missing và metadata.
 
 ```python
 from preprocessing.normalized_io import read_normalized_logs
 
-events = read_normalized_logs("data/normalized_logs.csv")
-dashboard_sample = read_normalized_logs("data/normalized_logs_sample.csv")
+events = read_normalized_logs("data/processed/normalized_logs.csv")
+dashboard_sample = read_normalized_logs("data/processed/normalized_logs_sample.csv")
 ```
 
 Không đưa CSV đã chuẩn hóa qua load_logs(): đó là loader cho log gốc và sẽ từ chối các cột metadata dành riêng. Đặc biệt không tái tạo source_row_id từ hash file xuất: khóa phải giữ namespace SHA-256 của CSV nguồn gốc. Checksum trong sidecar chỉ kiểm tra vận chuyển, không thay namespace khóa.

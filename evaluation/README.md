@@ -1,11 +1,18 @@
-# Đánh giá — Ngọc
-Lưu notebook/script, bảng metric và confusion matrix thực tế. Chia train/test theo thời gian; fit preprocessing trên train. Không điền số liệu minh họa thành kết quả thực nghiệm.
+# Đánh giá
+
+Thư mục này chứa notebook/script và quy trình đánh giá Rule. Kết quả Rule ở
+đây là đánh giá mô tả trên bundle SPEDIA, không phải holdout test độc lập.
+Đánh giá ML dùng temporal split riêng; preprocessing được fit trên train và
+kết quả lưu tại `reports/ml/`. Không điền số liệu minh họa thành kết quả thực
+nghiệm.
 
 ## Kiểm chứng rule Task 5
 
 `rule_metrics.py` tính TP/FP/FN/TN, precision, recall và F1 theo source_row_id duy nhất; union không cộng trùng. `Anomaly` chỉ được dùng ở đây để chấm nhãn, không đưa ngược vào detector. Recall dùng toàn bộ event nhãn 1 làm mẫu số; nhãn thiếu/lạ bị loại và đếm riêng. Chỉ số không xác định được để trống, không tự điền 0/1.
 
-Task 5 là đánh giá mô tả trên full dataset đã khảo sát, **chưa phải holdout test**; giữ đề xuất chia thời gian cho thực nghiệm ML/đánh giá độc lập sau này.
+Task 5 là đánh giá mô tả trên full dataset đã khảo sát, **chưa phải holdout
+test cho Rule**. Đây là phạm vi khác với temporal split được dùng trong đánh
+giá ML.
 
 Workflow có thể chạy lại vào thư mục mới:
 

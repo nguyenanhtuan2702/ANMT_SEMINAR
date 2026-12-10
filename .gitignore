@@ -37,9 +37,8 @@ data/raw/*
 # data/processed/ is intentionally NOT ignored
 
 # Model artifacts
-# Decide whether trained models should be tracked or distributed separately.
-models/artifacts/*
-!models/artifacts/.gitkeep
+# The demo inference models in models/artifacts/ are intentionally tracked.
+# Do not ignore *.joblib files; they are required for reproducible ML inference.
 
 # Generated figures
 reports/figures/*

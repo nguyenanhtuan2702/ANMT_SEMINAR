@@ -26,5 +26,5 @@ pipeline.
   dụng được. Không suy diễn nhóm Rule Only/ML Only thành lỗi phát hiện.
 
 Xem [hợp đồng pipeline](../docs/PIPELINE_API.md), [hợp đồng tích hợp](../docs/INTEGRATION_CONTRACT.md)
-và [tài liệu thống nhất kỹ thuật](../THONG_NHAT_KY_THUAT_TICH_HOP_ML_DASHBOARD.md)
-để biết schema, khóa nguồn, Severity và các giới hạn tích hợp.
+và [báo cáo triển khai](../docs/DASHBOARD_IMPLEMENTATION_REPORT.md) để biết
+schema, khóa nguồn, Severity và các giới hạn tích hợp.

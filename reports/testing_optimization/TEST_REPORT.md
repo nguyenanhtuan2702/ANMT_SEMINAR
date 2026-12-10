@@ -2,6 +2,11 @@
 
 Ngày chốt: **24/11/2026**, múi giờ Asia/Saigon.
 
+**Phạm vi thời điểm:** đây là biên bản kiểm thử Task 9 trước khi hoàn tất tích
+hợp Dashboard + ML ở Task 11. Các nhận xét cuối báo cáo về nghiệm thu giao diện
+và tích hợp ML chỉ mô tả trạng thái ngày 24/11/2026. Kết quả Dashboard cập nhật
+hơn được lưu tại `../../docs/testing/FINAL_DASHBOARD_VERIFICATION.md`.
+
 ## 1. Kết quả kiểm thử cuối
 
 Toàn bộ suite chạy qua pytest: **198 test pass, 90 subtest pass, 0 failed, 0 error, 0 skipped**. Lần cuối sau tối ưu và bổ sung regression Correlation hoàn tất khoảng **67,05 giây**. Không bỏ qua test ML đang có trong repo, test Streamlit hoặc hai test full dataset.
@@ -11,7 +16,7 @@ Toàn bộ suite chạy qua pytest: **198 test pass, 90 subtest pass, 0 failed, 
 - [test_summary.json](test_summary.json): số ca, thời gian và hash JUnit.
 - [test_cases.csv](test_cases.csv): từng test cấp cao, module, kết quả, thời gian và lỗi nếu có. 90 subtest là các ca con trong unittest; không ghi nhầm chúng thành 90 test cấp cao bổ sung.
 
-Môi trường: Python 3.12.14; pandas 3.0.5, NumPy 2.5.2, Streamlit 1.61.1, scikit-learn 1.9.1, joblib 1.6.0 theo requirements.txt; pytest 9.2.0 và matplotlib 3.11.2 từ requirements-dev.txt. Phiên bản đầy đủ ở [environment.txt](environment.txt).
+Môi trường: Python 3.12.14; pandas 3.0.5, NumPy 2.5.2, Streamlit 1.61.1, scikit-learn 1.9.1, joblib 1.6.0 theo requirements.txt; pytest 9.2.0 và matplotlib 3.11.2 từ requirements-dev.txt. Gói runtime được ghi trong [environment.txt](../pipeline_integration/environment.txt).
 
 ## 2. Ma trận ca kiểm thử
 
@@ -49,7 +54,10 @@ Task 9 thêm **35 ca cấp cao** trong [test_task9_boundaries.py](../../tests/te
 | T9-06 | P2 | Inference nạp lại joblib khi file model không đổi | Cache tối đa 3 pipeline theo resolved path/mtime_ns/size; test kiểm tra reuse và invalidation. Không fit hoặc sửa artifact model |
 | T9-07 | P2 | Chưa có pytest/dev dependency và cấu hình runner thống nhất | Thêm requirements-dev.txt, pytest.ini, runner ghi log/JUnit có timeout; toàn bộ suite được chạy, không lọc bỏ ca lỗi |
 
-Native Windows error dialog được tắt **chỉ trong process chạy test và con của nó** để crash trả exit code/log thay vì treo hộp thoại không người xử lý. Runner không biến crash thành pass. Log baseline giữ nguyên tại [pytest_baseline.log](pytest_baseline.log), có exit native access violation; lần baseline không hoàn tất nên không có kết quả pass/JUnit hợp lệ để tuyên bố.
+Lần chạy chẩn đoán lỗi trước khi tối ưu có exit code khác 0; dấu vết còn lại ở
+[pytest_diagnostic_run.json](pytest_diagnostic_run.json) và
+[pytest_diagnostic.xml](pytest_diagnostic.xml). Lần đó không được tính là pass;
+kết quả nghiệm thu là lượt cuối ở mục 1.
 
 Sau khôi phục app/ML, [pytest_diagnostic.xml](pytest_diagnostic.xml) ghi **194 pass, 1 fail**, lỗi còn lại là mask Timestamp. Sau sửa mask/cache, [pytest_pre_optimization.xml](pytest_pre_optimization.xml) ghi 196 pass + 90 subtest. Sau tối ưu Correlation, suite cuối cũng pass toàn bộ như mục 1.
 
@@ -110,9 +118,9 @@ Lần chốt sau cùng chạy pipeline độc lập hai lần, so sánh exact at
 | [correlation_group_sizes.csv](correlation_group_sizes.csv) | Phân phối số event trong nhóm |
 | [timings.csv](timings.csv) | Thời gian từng bước của hai lần chạy chốt |
 | [before_correlation_optimization.json](before_correlation_optimization.json) | Số liệu/timing trước tối ưu Correlation trên cùng môi trường |
-| [correlation_profile_before.txt](correlation_profile_before.txt), [correlation_profile_after.txt](correlation_profile_after.txt) | cProfile chỉ rõ hotspot và kết quả tối ưu |
+| [before_correlation_optimization.json](before_correlation_optimization.json), [optimization_comparison.json](optimization_comparison.json) | Số liệu và so sánh trước/sau tối ưu Correlation |
 | [final_summary.json](final_summary.json) | Count, pytest, signature tái lập, UI full và hash file được bảo vệ |
-| [finalization.log](finalization.log) | Log chạy chốt/biểu đồ/AppTest |
+| [pytest_final_run.json](pytest_final_run.json), [final_summary.json](final_summary.json) | Trạng thái runner và số liệu lần chốt |
 
 Hai lần profiling cùng dataset đo 7,580s → 0,995s, khoảng 7,6 lần trong probe này. Không coi đó là cam kết tốc độ mọi máy; thời gian end-to-end mới nhất ở timings.csv bao gồm chi phí thực từng bước. Thời gian test/model cold load còn chịu cache hệ điều hành và môi trường; cache model được xác minh bằng số lần load/invalidation, không quy mọi chênh lệch wall time cho một thay đổi code.
 

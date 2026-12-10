@@ -1,6 +1,8 @@
-# Event Correlation — API Task 6
+# Event Correlation API
 
-Ngày triển khai: 22/11/2026. Không thay đổi rule/config/alert schema v1.0 đã đóng băng ở Task 5. Tuấn xác nhận quy tắc grouping/correlation trong nghiệm thu Giai đoạn 1 ngày 27/11/2026; Dashboard dùng pipeline Task 8 để hiển thị nhóm và timeline. Kế hoạch ML tại [tài liệu thống nhất kỹ thuật](../THONG_NHAT_KY_THUAT_TICH_HOP_ML_DASHBOARD.md) không thay đổi correlation và không dùng summary tương lai làm feature.
+Tài liệu này mô tả API correlation hiện hành. ML chạy riêng ở Dashboard; correlation
+dùng event chuẩn hóa và không dùng summary tương lai làm feature. Các bảng đã xuất
+trong `data/processed/` là snapshot tĩnh, còn Dashboard tính nhóm từ file upload.
 
 ## Cách gọi
 
@@ -70,4 +72,4 @@ correlate_events là adapter cho tên khung Task 1, trả một Correlation snap
 
 ## Bảng nhóm dùng chung
 
-`data/event_groups.csv` cùng `data/event_groups.schema.json` là snapshot đầy đủ 7.501 nhóm. Đọc bằng `detection.shared_output_io.read_event_groups()` để lấy DataFrame đúng datetime/Int64/list/dict; alert cho get_timeline lấy bằng `read_alerts()`. Tạo lại bằng `python -m detection.export_shared_outputs`; xem [SHARED_OUTPUTS.md](SHARED_OUTPUTS.md). Có 1.131 alert event thuộc nhóm và 170 alert event thiếu User vẫn giữ trong alerts.csv. Không dùng summary toàn dataset làm thông tin quá khứ tại một event; dùng as_of tuple khi cần snapshot nhân quả.
+`data/processed/event_groups.csv` cùng `data/processed/event_groups.schema.json` là snapshot đầy đủ 7.501 nhóm. Đọc bằng `detection.shared_output_io.read_event_groups()` để lấy DataFrame đúng datetime/Int64/list/dict; alert cho get_timeline lấy bằng `read_alerts()`. Tạo lại bằng `python -m detection.export_shared_outputs`; xem [SHARED_OUTPUTS.md](SHARED_OUTPUTS.md). Có 1.131 alert event thuộc nhóm và 170 alert event thiếu User vẫn giữ trong alerts.csv. Không dùng summary toàn dataset làm thông tin quá khứ tại một event; dùng as_of tuple khi cần snapshot nhân quả.
